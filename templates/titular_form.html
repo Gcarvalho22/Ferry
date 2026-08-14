@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if titular else 'Novo' }} Titular — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">{{ '✏️ Editar Titular' if titular else '➕ Novo Titular' }}</div>
+<div class="page-subtitle">{{ titular.nome if titular else 'Registar novo titular de cartão' }}</div>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('titulares') }}">← Voltar</a>
+</div>
+<div class="card" style="max-width:600px;">
+<form method="POST">
+<div class="form-grid">
+<div class="form-group" style="grid-column: 1 / -1;">
+<label for="nome">👤 Nome Completo <span style="color:#dc2626;">*</span></label>
+<input autofocus="" class="form-control" id="nome" name="nome" placeholder="Nome completo do titular" required="" type="text" value="{{ titular.nome if titular else '' }}"/>
+</div>
+<div class="form-group">
+<label for="departamento">🏢 Departamento / Serviço</label>
+<input class="form-control" id="departamento" name="departamento" placeholder="Ex: Gabinete do Presidente..." type="text" value="{{ titular.departamento if titular else '' }}"/>
+</div>
+<div class="form-group">
+<label for="email">📧 Email</label>
+<input class="form-control" id="email" name="email" placeholder="email@cm-aveiro.pt" type="email" value="{{ titular.email if titular else '' }}"/>
+</div>
+<div class="form-group">
+<label for="telefone">📞 Telefone</label>
+<input class="form-control" id="telefone" name="telefone" placeholder="234 000 000" type="tel" value="{{ titular.telefone if titular else '' }}"/>
+</div>
+</div>
+<div class="form-actions">
+<button class="btn btn-primary" type="submit">{{ '💾 Guardar Alterações' if titular else '✅ Criar Titular' }}</button>
+<a class="btn btn-secondary" href="{{ url_for('titulares') }}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

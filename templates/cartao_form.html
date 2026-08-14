@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if cartao else 'Novo' }} Cartão — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">{{ '✏️ Editar Cartão' if cartao else '➕ Novo Cartão' }}</div>
+<div class="page-subtitle">{{ cartao.numero_nfc if cartao else 'Registar novo cartão NFC' }}</div>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('cartoes') }}">← Voltar</a>
+</div>
+<div class="card" style="max-width:600px;">
+<form method="POST">
+<div class="form-grid">
+<div class="form-group">
+<label for="numero_nfc">🔖 Número NFC <span style="color:#dc2626;">*</span></label>
+<input class="form-control" id="numero_nfc" name="numero_nfc" placeholder="Ex: A1B2C3D4" required="" style="font-family:monospace; text-transform:uppercase;" type="text" value="{{ cartao.numero_nfc if cartao else '' }}"/>
+<div class="form-hint">Identificador único do cartão NFC</div>
+</div>
+<div class="form-group">
+<label for="titular_id">👤 Titular</label>
+<select class="form-control" id="titular_id" name="titular_id">
+<option value="">— Sem titular atribuído —</option>
+                    {% for t in titulares %}
+                    <option %}="" %}selected{%="" and="" cartao="" cartao.titular_id="t.id" endif="" if="" value="{{ t.id }}" {%="">
+                        {{ t.nome }}{% if t.departamento %} ({{ t.departamento }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+</div>
+<div class="form-group" style="grid-column: 1 / -1;">
+<label for="descricao">📝 Descrição</label>
+<input class="form-control" id="descricao" name="descricao" placeholder="Ex: Cartão pessoal, Cartão de serviço..." type="text" value="{{ cartao.descricao if cartao else '' }}"/>
+</div>
+            {% if not cartao %}
+            <div class="form-group">
+<label for="saldo_inicial">⚡ Saldo Inicial (viagens)</label>
+<input class="form-control" id="saldo_inicial" max="999" min="0" name="saldo_inicial" type="number" value="0"/>
+<div class="form-hint">Número de viagens com que o cartão começa</div>
+</div>
+            {% endif %}
+            <div class="form-group">
+<label for="alerta_saldo_baixo">⚠️ Alerta de Saldo Baixo</label>
+<input class="form-control" id="alerta_saldo_baixo" max="20" min="1" name="alerta_saldo_baixo" type="number" value="{{ cartao.alerta_saldo_baixo if cartao else 4 }}"/>
+<div class="form-hint">Alertar quando saldo ≤ este valor</div>
+</div>
+</div>
+<div class="form-actions">
+<button class="btn btn-primary" type="submit">{{ '💾 Guardar Alterações' if cartao else '✅ Criar Cartão' }}</button>
+<a class="btn btn-secondary" href="{{ url_for('cartoes') }}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

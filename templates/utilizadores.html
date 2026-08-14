@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Utilizadores — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">⚙️ Gestão de Utilizadores</div>
+<div class="page-subtitle">Funcionários com acesso ao sistema</div>
+</div>
+<a class="btn btn-primary" href="{{ url_for('utilizador_novo') }}">+ Novo Utilizador</a>
+</div>
+<div class="card">
+<div class="table-wrapper">
+<table>
+<thead><tr><th>Nome</th><th>Username</th><th>Estado</th><th>Criado em</th><th>Ações</th></tr></thead>
+<tbody>
+                {% for u in utilizadores %}
+                <tr>
+<td><strong>{{ u.nome }}</strong>
+                        {% if u.id == current_user.id %}<span class="badge badge-azul" style="margin-left:6px;">Você</span>{% endif %}
+                    </td>
+<td><code>{{ u.username }}</code></td>
+<td>{% if u.ativo %}<span class="badge badge-verde">✅ Ativo</span>{% else %}<span class="badge badge-cinza">⛔ Inativo</span>{% endif %}</td>
+<td style="font-size:0.85rem; color:#64748b;">{{ u.criado_em[:10] }}</td>
+<td>
+<div class="btn-group">
+<a class="btn btn-warning btn-sm" href="{{ url_for('utilizador_password', uid=u.id) }}">🔑 Password</a>
+                            {% if u.id != current_user.id %}
+                            <form action="{{ url_for('utilizador_toggle', uid=u.id) }}" method="POST" style="display:inline;">
+<button class="btn btn-sm {% if u.ativo %}btn-danger{% else %}btn-success{% endif %}" type="submit">
+                                    {{ '⛔ Desativar' if u.ativo else '✅ Ativar' }}
+                                </button>
+</form>
+                            {% endif %}
+                        </div>
+</td>
+</tr>
+                {% endfor %}
+            </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

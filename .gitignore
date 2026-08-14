@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+database/ferryboat.db
+*.db
+.env
+ferryboat_server.log

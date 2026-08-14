@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Cartões — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">💳 Gestão de Cartões</div>
+<div class="page-subtitle">{{ cartoes|length }} cartão(ões) ativo(s)</div>
+</div>
+<a class="btn btn-primary" href="{{ url_for('cartao_novo') }}">+ Novo Cartão</a>
+</div>
+<div class="card">
+    {% if cartoes %}
+    <div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Nº NFC</th><th>Titular</th><th>Descrição</th><th>Saldo Viagens</th><th>Estado</th><th>Ações</th></tr>
+</thead>
+<tbody>
+                {% for c in cartoes %}
+                <tr>
+<td><code style="font-size:0.88rem;">{{ c.numero_nfc }}</code></td>
+<td><strong>{{ c.titular_nome or '—' }}</strong></td>
+<td style="color:#64748b; font-size:0.88rem;">{{ c.descricao or '—' }}</td>
+<td>
+<span class="{% if c.saldo_viagens == 0 %}saldo-zero{% elif c.saldo_viagens &lt;= c.alerta_saldo_baixo %}saldo-baixo{% else %}saldo-ok{% endif %}" style="font-size:1.1rem;">{{ c.saldo_viagens }}</span>
+<span style="font-size:0.8rem; color:#94a3b8;"> viagem(ns)</span>
+                        {% if c.saldo_viagens == 0 %}<span class="badge badge-vermelho" style="margin-left:4px;">⛔ Esgotado</span>
+                        {% elif c.saldo_viagens &lt;= c.alerta_saldo_baixo %}<span class="badge badge-laranja" style="margin-left:4px;">⚠️ Baixo</span>{% endif %}
+                    </td>
+<td>{% if c.ativo %}<span class="badge badge-verde">✅ Ativo</span>{% else %}<span class="badge badge-cinza">Inativo</span>{% endif %}</td>
+<td>
+<div class="btn-group">
+<a class="btn btn-secondary btn-sm" href="{{ url_for('cartao_detalhe', cid=c.id) }}">👁️ Ver</a>
+<a class="btn btn-success btn-sm" href="{{ url_for('cartao_carregar', cid=c.id) }}">⚡ Carregar</a>
+<a class="btn btn-warning btn-sm" href="{{ url_for('cartao_editar', cid=c.id) }}">✏️ Editar</a>
+<form action="{{ url_for('cartao_desativar', cid=c.id) }}" method="POST" onsubmit="return confirm('Desativar cartão {{ c.numero_nfc }}?');" style="display:inline;">
+<button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+</form>
+</div>
+</td>
+</tr>
+                {% endfor %}
+            </tbody>
+</table>
+</div>
+    {% else %}
+    <div class="empty-state">
+<div class="icon">💳</div>
+<p>Ainda não há cartões registados.</p>
+<a class="btn btn-primary" href="{{ url_for('cartao_novo') }}" style="margin-top:1rem;">Criar primeiro cartão</a>
+</div>
+    {% endif %}
+</div>
+{% endblock %}

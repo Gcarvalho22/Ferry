@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Titulares — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">👥 Titulares</div>
+<div class="page-subtitle">{{ titulares|length }} titular(es) ativo(s)</div>
+</div>
+<a class="btn btn-primary" href="{{ url_for('titular_novo') }}">+ Novo Titular</a>
+</div>
+<div class="card">
+    {% if titulares %}
+    <div class="table-wrapper">
+<table>
+<thead><tr><th>Nome</th><th>Departamento</th><th>Email</th><th>Telefone</th><th>Cartões</th><th>Ações</th></tr></thead>
+<tbody>
+                {% for t in titulares %}
+                <tr>
+<td><strong>{{ t.nome }}</strong></td>
+<td style="color:#64748b; font-size:0.88rem;">{{ t.departamento or '—' }}</td>
+<td style="font-size:0.88rem;">{{ t.email or '—' }}</td>
+<td style="font-size:0.88rem;">{{ t.telefone or '—' }}</td>
+<td>{% if t.num_cartoes &gt; 0 %}<span class="badge badge-azul">{{ t.num_cartoes }} cartão(ões)</span>{% else %}<span class="badge badge-cinza">Sem cartão</span>{% endif %}</td>
+<td>
+<div class="btn-group">
+<a class="btn btn-warning btn-sm" href="{{ url_for('titular_editar', tid=t.id) }}">✏️ Editar</a>
+<form action="{{ url_for('titular_desativar', tid=t.id) }}" method="POST" onsubmit="return confirm('Desativar titular {{ t.nome }}?');" style="display:inline;">
+<button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+</form>
+</div>
+</td>
+</tr>
+                {% endfor %}
+            </tbody>
+</table>
+</div>
+    {% else %}
+    <div class="empty-state">
+<div class="icon">👥</div>
+<p>Ainda não há titulares registados.</p>
+<a class="btn btn-primary" href="{{ url_for('titular_novo') }}" style="margin-top:1rem;">Criar primeiro titular</a>
+</div>
+    {% endif %}
+</div>
+{% endblock %}

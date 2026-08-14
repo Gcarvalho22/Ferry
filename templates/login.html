@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login — Ferryboat Aveiro</title>
+<style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #1a4f8a 0%, #2563b0 50%, #1e3a5f 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-wrapper { width: 100%; max-width: 420px; padding: 1.5rem; }
+        .login-logo { text-align: center; margin-bottom: 2rem; color: white; }
+        .login-logo img { display: block; margin: 0 auto 1rem; max-width: 220px; border-radius: 8px; background: white; padding: 0.5rem 1rem; }
+        .login-logo .emoji { font-size: 3rem; display: block; margin-bottom: 0.4rem; }
+        .login-logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .login-logo p { font-size: 0.88rem; opacity: 0.8; margin-top: 0.3rem; }
+        .login-card { background: white; border-radius: 16px; padding: 2.2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+        .login-card h2 { font-size: 1.2rem; font-weight: 700; color: #1a4f8a; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-size: 0.88rem; font-weight: 600; color: #64748b; margin-bottom: 0.4rem; }
+        .form-control { width: 100%; padding: 0.7rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; color: #1e293b; transition: border-color 0.15s; }
+        .form-control:focus { outline: none; border-color: #2563b0; box-shadow: 0 0 0 3px rgba(37,99,176,0.12); }
+        .btn-login { width: 100%; padding: 0.8rem; background: #1a4f8a; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.15s; margin-top: 0.5rem; }
+        .btn-login:hover { background: #1e3a5f; }
+        .flash { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+        .flash.danger { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+        .flash.warning { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; }
+        .login-footer { text-align: center; margin-top: 1.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+        .credenciais { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.82rem; color: #0369a1; margin-bottom: 1.2rem; }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+<div class="login-logo">
+<img alt="Câmara Municipal de Aveiro" src="/static/logo_cma.jpg?expires=1789281681&amp;signature=5c5283e85278a00a75761fb071b6c09b32adf103c33098b5aed60b0e3c98ebda&amp;kid=prod-250922"/>
+<span class="emoji">⛴️</span>
+<h1>Ferryboat Aveiro</h1>
+<p>Gabinete de Apoio ao Executivo</p>
+</div>
+<div class="login-card">
+<h2>🔐 Acesso ao Sistema</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <div class="credenciais">
+            💡 <strong>Primeiro acesso:</strong> utilizador <code>admin</code> / password <code>admin123</code>
+</div>
+<form method="POST">
+<div class="form-group">
+<label for="username">Utilizador</label>
+<input autofocus="" class="form-control" id="username" name="username" placeholder="Nome de utilizador" required="" type="text"/>
+</div>
+<div class="form-group">
+<label for="password">Password</label>
+<input class="form-control" id="password" name="password" placeholder="Password" required="" type="password"/>
+</div>
+<button class="btn-login" type="submit">Entrar →</button>
+</form>
+</div>
+<div class="login-footer">Linha Forte da Barra ↔ S. Jacinto</div>
+</div>
+</body>
+</html>

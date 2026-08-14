@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Relatórios — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">📊 Relatórios</div>
+<div class="page-subtitle">Análise de utilização dos cartões Ferryboat</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title">👥 Utilização por Titular</div></div>
+    {% if por_titular %}
+    <div class="table-wrapper">
+<table>
+<thead><tr><th>Titular</th><th>Departamento</th><th>Registos</th><th>Total Viagens</th><th>Última Utilização</th><th>Utilização</th></tr></thead>
+<tbody>
+                {% set max_viagens = por_titular[0].total_viagens if por_titular else 1 %}
+                {% for r in por_titular %}
+                <tr>
+<td><strong>{{ r.nome }}</strong></td>
+<td style="color:#64748b; font-size:0.88rem;">{{ r.departamento or '—' }}</td>
+<td><span class="badge badge-cinza">{{ r.total_registos }}</span></td>
+<td><strong style="font-size:1.1rem; color:#1a4f8a;">{{ r.total_viagens or 0 }}</strong> <span style="color:#94a3b8; font-size:0.82rem;">viagens</span></td>
+<td style="font-size:0.85rem; color:#64748b;">{{ r.ultima_viagem[:16].replace('T',' ') if r.ultima_viagem else '—' }}</td>
+<td style="min-width:120px;">
+                        {% set pct = ((r.total_viagens or 0) / max_viagens * 100)|int if max_viagens &gt; 0 else 0 %}
+                        <div style="background:#f1f5f9; border-radius:20px; height:8px; overflow:hidden;">
+<div style="background:#1a4f8a; height:100%; width:{{ pct }}%; border-radius:20px;"></div>
+</div>
+<div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">{{ pct }}%</div>
+</td>
+</tr>
+                {% endfor %}
+            </tbody>
+</table>
+</div>
+    {% else %}
+    <div class="empty-state"><div class="icon">📊</div><p>Ainda não há dados de utilização.</p></div>
+    {% endif %}
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+<div class="card">
+<div class="card-header"><div class="card-title">📅 Utilização por Mês (últimos 6 meses)</div></div>
+        {% if por_mes %}
+        <div class="table-wrapper">
+<table>
+<thead><tr><th>Mês</th><th>Registos</th><th>Viagens</th><th>Gráfico</th></tr></thead>
+<tbody>
+                    {% set max_mes = por_mes[0].total_viagens if por_mes else 1 %}
+                    {% for m in por_mes %}
+                    <tr>
+<td><strong>{{ m.mes }}</strong></td>
+<td><span class="badge badge-cinza">{{ m.total_registos }}</span></td>
+<td><strong style="color:#1a4f8a;">{{ m.total_viagens or 0 }}</strong></td>
+<td style="min-width:100px;">
+                            {% set pct = ((m.total_viagens or 0) / max_mes * 100)|int if max_mes &gt; 0 else 0 %}
+                            <div style="background:#f1f5f9; border-radius:20px; height:8px; overflow:hidden;">
+<div style="background:#16a34a; height:100%; width:{{ pct }}%; border-radius:20px;"></div>
+</div>
+</td>
+</tr>
+                    {% endfor %}
+                </tbody>
+</table>
+</div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem;"><p>Sem dados mensais disponíveis.</p></div>
+        {% endif %}
+    </div>
+<div class="card">
+<div class="card-header"><div class="card-title">💳 Utilização por Cartão</div></div>
+        {% if por_cartao %}
+        <div class="table-wrapper">
+<table>
+<thead><tr><th>Cartão / Titular</th><th>Viagens Usadas</th><th>Saldo Atual</th></tr></thead>
+<tbody>
+                    {% for c in por_cartao %}
+                    <tr>
+<td>
+<strong>{{ c.titular_nome or '—' }}</strong><br/>
+<span style="font-size:0.78rem; color:#94a3b8;"><code>{{ c.numero_nfc }}</code></span>
+</td>
+<td><strong style="color:#1a4f8a;">{{ c.total_viagens or 0 }}</strong> <span style="color:#94a3b8; font-size:0.82rem;">viagens</span></td>
+<td>
+<span class="{% if c.saldo_viagens == 0 %}saldo-zero{% elif c.saldo_viagens &lt;= 4 %}saldo-baixo{% else %}saldo-ok{% endif %}">{{ c.saldo_viagens }}</span>
+<span style="color:#94a3b8; font-size:0.82rem;"> disp.</span>
+</td>
+</tr>
+                    {% endfor %}
+                </tbody>
+</table>
+</div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem;"><p>Sem dados de cartões disponíveis.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

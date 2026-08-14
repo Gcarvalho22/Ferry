@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Carregar Cartão — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">⚡ Carregar Cartão</div>
+<div class="page-subtitle">Adicionar viagens ao cartão</div>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('cartoes') }}">← Voltar</a>
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; max-width:800px;">
+<div class="card">
+<div class="card-header"><div class="card-title">💳 Cartão</div></div>
+<table style="width:100%; font-size:0.92rem;">
+<tr><td style="padding:0.5rem 0; color:#64748b; width:45%;">Titular</td><td><strong>{{ cartao.titular_nome or '—' }}</strong></td></tr>
+<tr><td style="padding:0.5rem 0; color:#64748b;">Nº NFC</td><td><code>{{ cartao.numero_nfc }}</code></td></tr>
+            {% if cartao.descricao %}<tr><td style="padding:0.5rem 0; color:#64748b;">Descrição</td><td>{{ cartao.descricao }}</td></tr>{% endif %}
+            <tr><td style="padding:0.5rem 0; color:#64748b;">Saldo Atual</td>
+<td><span class="{% if cartao.saldo_viagens == 0 %}saldo-zero{% elif cartao.saldo_viagens &lt;= cartao.alerta_saldo_baixo %}saldo-baixo{% else %}saldo-ok{% endif %}" style="font-size:1.5rem; font-weight:900;">{{ cartao.saldo_viagens }}</span> <span style="color:#64748b;">viagem(ns)</span></td></tr>
+</table>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title">➕ Adicionar Viagens</div></div>
+<form method="POST">
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label for="viagens">🔢 Número de Viagens a Adicionar</label>
+<input class="form-control" id="viagens" max="999" min="1" name="viagens" oninput="calcularNovoSaldo()" required="" style="font-size:1.5rem; font-weight:700; text-align:center; padding:0.8rem;" type="number" value="10"/>
+</div>
+<div style="background:#f1f5f9; border-radius:10px; padding:1rem 1.2rem; margin-bottom:1.5rem;">
+<div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#64748b; margin-bottom:0.4rem;">
+<span>Saldo atual</span><span><strong>{{ cartao.saldo_viagens }}</strong> viagens</span>
+</div>
+<div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#16a34a; margin-bottom:0.4rem;">
+<span>A adicionar</span><span>+ <strong id="add-num">10</strong> viagens</span>
+</div>
+<div style="border-top:1px solid #cbd5e1; margin:0.5rem 0;"></div>
+<div style="display:flex; justify-content:space-between; font-weight:700;">
+<span>Novo saldo</span>
+<span id="novo-saldo" style="color:#1a4f8a; font-size:1.3rem;">{{ cartao.saldo_viagens + 10 }}</span>
+</div>
+</div>
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label for="observacoes">📝 Observações <span style="font-weight:400; color:#94a3b8;">(opcional)</span></label>
+<textarea class="form-control" id="observacoes" name="observacoes" placeholder="Ex: Carregamento mensal, requisição nº..." rows="2"></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-success" type="submit">⚡ Carregar Cartão</button>
+<a class="btn btn-secondary" href="{{ url_for('cartoes') }}">Cancelar</a>
+</div>
+</form>
+</div>
+</div>
+<script>
+const saldoAtual = {{ cartao.saldo_viagens }};
+function calcularNovoSaldo() {
+    const add = parseInt(document.getElementById('viagens').value) || 0;
+    document.getElementById('add-num').textContent = add;
+    document.getElementById('novo-saldo').textContent = saldoAtual + add;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>{% block title %}Ferryboat Aveiro{% endblock %}</title>
+<style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --azul: #1a4f8a; --azul-claro: #2563b0; --azul-hover: #1e3a5f;
+            --verde: #16a34a; --vermelho: #dc2626; --laranja: #d97706;
+            --cinza: #f1f5f9; --cinza-borda: #cbd5e1; --texto: #1e293b;
+            --texto-claro: #64748b; --branco: #ffffff; --sombra: 0 2px 8px rgba(0,0,0,0.10);
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #e8f0f7; color: var(--texto); min-height: 100vh; }
+
+        /* NAVBAR */
+        .navbar { background: var(--azul); color: white; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .navbar-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; height: 60px; }
+        .navbar-brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.1rem; font-weight: 700; color: white; text-decoration: none; }
+        .navbar-brand img.logo-nav { height: 36px; border-radius: 5px; background: white; padding: 3px 7px; object-fit: contain; }
+        .navbar-brand .separator { width: 1px; height: 28px; background: rgba(255,255,255,0.35); }
+        .navbar-brand span.emoji { font-size: 1.3rem; }
+        .navbar-nav { display: flex; align-items: center; gap: 0.2rem; list-style: none; }
+        .navbar-nav a { color: rgba(255,255,255,0.85); text-decoration: none; padding: 0.45rem 0.8rem; border-radius: 6px; font-size: 0.88rem; transition: background 0.15s; display: flex; align-items: center; gap: 0.3rem; }
+        .navbar-nav a:hover, .navbar-nav a.active { background: rgba(255,255,255,0.18); color: white; }
+        .navbar-user { display: flex; align-items: center; gap: 0.8rem; font-size: 0.88rem; color: rgba(255,255,255,0.8); }
+        .navbar-user a { color: rgba(255,255,255,0.75); text-decoration: none; padding: 0.35rem 0.75rem; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; font-size: 0.85rem; transition: all 0.15s; }
+        .navbar-user a:hover { background: rgba(255,255,255,0.15); color: white; }
+        .badge-alerta { background: #ef4444; color: white; border-radius: 10px; padding: 1px 7px; font-size: 0.75rem; font-weight: 700; margin-left: 2px; }
+
+        /* LAYOUT */
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* ALERTAS */
+        .alertas-sistema { max-width: 1200px; margin: 1rem auto 0; padding: 0 1.5rem; }
+        .alerta-banner { background: #fef3c7; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 0.85rem 1.2rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.93rem; }
+        .alerta-banner.critico { background: #fee2e2; border-color: #ef4444; border-left-color: #ef4444; }
+
+        /* FLASH */
+        .flash-messages { max-width: 1200px; margin: 1rem auto 0; padding: 0 1.5rem; }
+        .flash { padding: 0.85rem 1.2rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.93rem; display: flex; align-items: center; gap: 0.5rem; }
+        .flash.success { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+        .flash.danger  { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+        .flash.warning { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; }
+        .flash.info    { background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; }
+
+        /* CARDS */
+        .card { background: white; border-radius: 12px; box-shadow: var(--sombra); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 2px solid var(--cinza); }
+        .card-title { font-size: 1.1rem; font-weight: 700; color: var(--azul); display: flex; align-items: center; gap: 0.5rem; }
+
+        /* STATS */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem; }
+        .stat-card { background: white; border-radius: 12px; padding: 1.4rem 1.5rem; box-shadow: var(--sombra); display: flex; align-items: center; gap: 1rem; border-left: 4px solid var(--azul); }
+        .stat-card.verde { border-left-color: var(--verde); }
+        .stat-card.laranja { border-left-color: var(--laranja); }
+        .stat-card.vermelho { border-left-color: var(--vermelho); }
+        .stat-icon { font-size: 2rem; }
+        .stat-info { flex: 1; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--texto); line-height: 1; }
+        .stat-label { font-size: 0.82rem; color: var(--texto-claro); margin-top: 0.2rem; }
+
+        /* TABELAS */
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th { background: var(--cinza); padding: 0.75rem 1rem; text-align: left; font-weight: 600; color: var(--texto-claro); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        /* BADGES */
+        .badge { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+        .badge-verde  { background: #dcfce7; color: #166534; }
+        .badge-vermelho { background: #fee2e2; color: #991b1b; }
+        .badge-laranja { background: #fef3c7; color: #92400e; }
+        .badge-azul   { background: #dbeafe; color: #1e40af; }
+        .badge-cinza  { background: #f1f5f9; color: #475569; }
+
+        /* SALDO */
+        .saldo-ok    { color: var(--verde); font-weight: 700; }
+        .saldo-baixo { color: var(--laranja); font-weight: 700; }
+        .saldo-zero  { color: var(--vermelho); font-weight: 700; }
+
+        /* BOTÕES */
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.1rem; border-radius: 7px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: all 0.15s; }
+        .btn-primary   { background: var(--azul); color: white; }
+        .btn-primary:hover { background: var(--azul-hover); }
+        .btn-success   { background: var(--verde); color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-warning   { background: var(--laranja); color: white; }
+        .btn-warning:hover { background: #b45309; }
+        .btn-danger    { background: var(--vermelho); color: white; }
+        .btn-danger:hover  { background: #b91c1c; }
+        .btn-secondary { background: var(--cinza); color: var(--texto); border: 1px solid var(--cinza-borda); }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+        .btn-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+        /* FORMULÁRIOS */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label { font-size: 0.88rem; font-weight: 600; color: var(--texto-claro); }
+        .form-control { padding: 0.6rem 0.9rem; border: 1.5px solid var(--cinza-borda); border-radius: 7px; font-size: 0.93rem; color: var(--texto); background: white; transition: border-color 0.15s; width: 100%; }
+        .form-control:focus { outline: none; border-color: var(--azul-claro); box-shadow: 0 0 0 3px rgba(37,99,176,0.12); }
+        .form-hint { font-size: 0.8rem; color: var(--texto-claro); }
+        .form-actions { display: flex; gap: 0.8rem; margin-top: 1.5rem; }
+
+        /* PAGE HEADER */
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+        .page-title { font-size: 1.5rem; font-weight: 800; color: var(--azul); display: flex; align-items: center; gap: 0.5rem; }
+        .page-subtitle { font-size: 0.9rem; color: var(--texto-claro); margin-top: 0.2rem; }
+
+        /* DESCONTO */
+        .desconto-options { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .desconto-option input[type=radio] { display: none; }
+        .desconto-option label { display: flex; flex-direction: column; align-items: center; padding: 0.8rem 1.4rem; border: 2px solid var(--cinza-borda); border-radius: 10px; cursor: pointer; transition: all 0.15s; min-width: 100px; text-align: center; }
+        .desconto-option label .num { font-size: 1.8rem; font-weight: 800; color: var(--azul); }
+        .desconto-option label .txt { font-size: 0.78rem; color: var(--texto-claro); }
+        .desconto-option input:checked + label { border-color: var(--azul); background: #eff6ff; }
+        .desconto-option.zero input:checked + label { border-color: var(--vermelho); background: #fff1f2; }
+        .desconto-option.zero label .num { color: var(--vermelho); }
+        .desconto-option.um input:checked + label { border-color: var(--laranja); background: #fffbeb; }
+        .desconto-option.um label .num { color: var(--laranja); }
+
+        /* SALDO DISPLAY */
+        .saldo-display { background: var(--cinza); border-radius: 10px; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .saldo-display .num { font-size: 2.5rem; font-weight: 900; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--texto-claro); }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 0.8rem; }
+
+        @media (max-width: 768px) {
+            .navbar-nav { display: none; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar">
+<div class="navbar-inner">
+<a class="navbar-brand" href="{{ url_for('dashboard') }}">
+<img alt="CMA" class="logo-nav" src="{{ url_for('static', filename='logo_cma.jpg') }}"/>
+<div class="separator"></div>
+<span class="emoji">⛴️</span>
+            Ferryboat Aveiro
+        </a>
+<ul class="navbar-nav">
+<li><a %}="" %}class="active" endif="" href="{{ url_for('dashboard') }}" if="" request.endpoint="dashboard" {%="">🏠 Dashboard</a></li>
+<li><a %}="" %}class="active" endif="" href="{{ url_for('viagem_registar') }}" if="" request.endpoint="viagem_registar" {%="">🚢 Registar Viagem</a></li>
+<li><a %}="" %}class="active" ['cartoes','cartao_novo','cartao_editar','cartao_detalhe','cartao_carregar']="" endif="" href="{{ url_for('cartoes') }}" if="" in="" request.endpoint="" {%="">
+                💳 Cartões {% if alertas|length &gt; 0 %}<span class="badge-alerta">{{ alertas|length }}</span>{% endif %}
+            </a></li>
+<li><a %}="" %}class="active" ['titulares','titular_novo','titular_editar']="" endif="" href="{{ url_for('titulares') }}" if="" in="" request.endpoint="" {%="">👥 Titulares</a></li>
+<li><a %}="" %}class="active" endif="" href="{{ url_for('relatorios') }}" if="" request.endpoint="relatorios" {%="">📊 Relatórios</a></li>
+<li><a %}="" %}class="active" ['utilizadores','utilizador_novo']="" endif="" href="{{ url_for('utilizadores') }}" if="" in="" request.endpoint="" {%="">⚙️ Utilizadores</a></li>
+</ul>
+<div class="navbar-user">
+<span>👤 {{ current_user.nome }}</span>
+<a href="{{ url_for('logout') }}">Sair</a>
+</div>
+</div>
+</nav>
+
+{% if alertas %}
+<div class="alertas-sistema">
+    {% for a in alertas %}
+    <div class="alerta-banner {% if a.saldo_viagens == 0 %}critico{% endif %}">
+        {% if a.saldo_viagens == 0 %}
+            🔴 <strong>Cartão sem viagens:</strong> {{ a.titular_nome or a.numero_nfc }} — Saldo: <strong>0 viagens</strong>
+        {% else %}
+            ⚠️ <strong>Saldo baixo:</strong> {{ a.titular_nome or a.numero_nfc }} ({{ a.numero_nfc }}) — Saldo: <strong>{{ a.saldo_viagens }} viagem(ns)</strong>
+        {% endif %}
+        <a href="{{ url_for('cartao_carregar', cid=a.id) }}" style="margin-left:auto; font-size:0.85rem; color:inherit; font-weight:600;">Carregar →</a>
+</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+    {% for category, message in messages %}
+    <div class="flash {{ category }}">
+        {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

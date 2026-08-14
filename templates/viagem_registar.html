@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Registar Viagem — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">🚢 Registar Viagem</div>
+<div class="page-subtitle">Linha Forte da Barra ↔ S. Jacinto</div>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('dashboard') }}">← Voltar</a>
+</div>
+<div class="card" style="max-width:700px;">
+<form id="formViagem" method="POST">
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label for="cartao_id">💳 Cartão / Titular</label>
+<select class="form-control" id="cartao_id" name="cartao_id" onchange="atualizarSaldo()" required="">
+<option value="">— Selecione o cartão —</option>
+                {% for c in cartoes %}
+                <option data-alerta="{{ c.alerta_saldo_baixo }}" data-nfc="{{ c.numero_nfc }}" data-saldo="{{ c.saldo_viagens }}" value="{{ c.id }}">
+                    {{ c.titular_nome or 'Sem titular' }} — {{ c.numero_nfc }} ({{ c.saldo_viagens }} viagem{% if c.saldo_viagens != 1 %}ns{% endif %})
+                </option>
+                {% endfor %}
+            </select>
+</div>
+<div id="saldo-info" style="display:none; margin-bottom:1.5rem;">
+<div class="saldo-display" id="saldo-display">
+<div>
+<div class="num" id="saldo-num">—</div>
+<div style="font-size:0.88rem; color:#64748b;">viagens disponíveis</div>
+</div>
+<div id="saldo-badge"></div>
+</div>
+<div id="saldo-aviso" style="display:none; background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; padding:0.75rem 1rem; font-size:0.9rem; color:#991b1b; margin-top:0.5rem;">
+                ⛔ <strong>Atenção:</strong> Saldo insuficiente para o desconto selecionado.
+            </div>
+</div>
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label>🧭 Sentido da Viagem</label>
+<div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.4rem;">
+<label id="lbl-idavolta" style="display:flex; align-items:center; gap:0.7rem; padding:0.7rem 1rem; border:2px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+<input checked="" name="sentido" onchange="updateSentidoStyle()" type="radio" value="Ida e Volta"/> ↔️ <strong>Ida e Volta</strong> <span style="font-size:0.82rem; color:#64748b; margin-left:auto;">Desconto padrão: 2 viagens</span>
+</label>
+<label id="lbl-fb-sj" style="display:flex; align-items:center; gap:0.7rem; padding:0.7rem 1rem; border:2px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+<input name="sentido" onchange="updateSentidoStyle()" type="radio" value="Forte da Barra → S. Jacinto"/> ➡️ <strong>Forte da Barra → S. Jacinto</strong>
+</label>
+<label id="lbl-sj-fb" style="display:flex; align-items:center; gap:0.7rem; padding:0.7rem 1rem; border:2px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+<input name="sentido" onchange="updateSentidoStyle()" type="radio" value="S. Jacinto → Forte da Barra"/> ⬅️ <strong>S. Jacinto → Forte da Barra</strong>
+</label>
+<label id="lbl-semdesconto" style="display:flex; align-items:center; gap:0.7rem; padding:0.7rem 1rem; border:2px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+<input name="sentido" onchange="updateSentidoStyle()" type="radio" value="Sem desconto"/> ⛔ <strong>Sem desconto</strong> <span style="font-size:0.82rem; color:#64748b; margin-left:auto;">Avaria / não utilização</span>
+</label>
+</div>
+</div>
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label>🔢 Viagens a Descontar</label>
+<div class="desconto-options" style="margin-top:0.6rem;">
+<div class="desconto-option zero">
+<input id="d0" name="viagens_descontadas" onchange="verificarSaldo()" type="radio" value="0"/>
+<label for="d0"><span class="num">0</span><span class="txt">Sem desconto<br/>(avaria)</span></label>
+</div>
+<div class="desconto-option um">
+<input id="d1" name="viagens_descontadas" onchange="verificarSaldo()" type="radio" value="1"/>
+<label for="d1"><span class="num">1</span><span class="txt">1 viagem<br/>(só ida/volta)</span></label>
+</div>
+<div class="desconto-option">
+<input checked="" id="d2" name="viagens_descontadas" onchange="verificarSaldo()" type="radio" value="2"/>
+<label for="d2"><span class="num">2</span><span class="txt">2 viagens<br/>(ida + volta)</span></label>
+</div>
+</div>
+<div class="form-hint" style="margin-top:0.6rem;">💡 O desconto padrão é <strong>2 viagens</strong> (ida + volta). Ajuste se necessário.</div>
+</div>
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label for="observacoes">📝 Observações <span style="font-weight:400; color:#94a3b8;">(opcional)</span></label>
+<textarea class="form-control" id="observacoes" name="observacoes" placeholder="Ex: Avaria do ferry, só foi possível uma viagem..." rows="2"></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-success" id="btn-registar" type="submit">✅ Registar Viagem</button>
+<a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Cancelar</a>
+</div>
+</form>
+</div>
+<script>
+function atualizarSaldo() {
+    const sel = document.getElementById('cartao_id');
+    const opt = sel.options[sel.selectedIndex];
+    const info = document.getElementById('saldo-info');
+    if (!opt.value) { info.style.display = 'none'; return; }
+    const saldo = parseInt(opt.dataset.saldo);
+    const alerta = parseInt(opt.dataset.alerta);
+    const numEl = document.getElementById('saldo-num');
+    const badge = document.getElementById('saldo-badge');
+    const display = document.getElementById('saldo-display');
+    numEl.textContent = saldo;
+    info.style.display = 'block';
+    if (saldo === 0) { numEl.style.color = '#dc2626'; display.style.background = '#fee2e2'; badge.innerHTML = '<span class="badge badge-vermelho">⛔ Sem viagens</span>'; }
+    else if (saldo <= alerta) { numEl.style.color = '#d97706'; display.style.background = '#fef3c7'; badge.innerHTML = '<span class="badge badge-laranja">⚠️ Saldo baixo</span>'; }
+    else { numEl.style.color = '#16a34a'; display.style.background = '#f1f5f9'; badge.innerHTML = '<span class="badge badge-verde">✅ OK</span>'; }
+    verificarSaldo();
+}
+function verificarSaldo() {
+    const sel = document.getElementById('cartao_id');
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt.value) return;
+    const saldo = parseInt(opt.dataset.saldo);
+    const desconto = parseInt(document.querySelector('input[name=viagens_descontadas]:checked')?.value || 2);
+    const aviso = document.getElementById('saldo-aviso');
+    const btn = document.getElementById('btn-registar');
+    if (desconto > 0 && saldo < desconto) { aviso.style.display = 'block'; btn.disabled = true; btn.style.opacity = '0.5'; }
+    else { aviso.style.display = 'none'; btn.disabled = false; btn.style.opacity = '1'; }
+}
+function updateSentidoStyle() {
+    const ids = ['lbl-idavolta','lbl-fb-sj','lbl-sj-fb','lbl-semdesconto'];
+    document.querySelectorAll('input[name=sentido]').forEach((r, i) => {
+        const lbl = document.getElementById(ids[i]);
+        if (r.checked) { lbl.style.borderColor = '#1a4f8a'; lbl.style.background = '#eff6ff'; }
+        else { lbl.style.borderColor = '#cbd5e1'; lbl.style.background = 'white'; }
+    });
+    const sentido = document.querySelector('input[name=sentido]:checked')?.value;
+    if (sentido === 'Sem desconto') document.getElementById('d0').checked = true;
+    else if (sentido === 'Ida e Volta') document.getElementById('d2').checked = true;
+    else document.getElementById('d1').checked = true;
+    verificarSaldo();
+}
+updateSentidoStyle();
+</script>
+{% endblock %}

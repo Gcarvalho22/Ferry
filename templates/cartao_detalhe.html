@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Detalhe Cartão — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">💳 Detalhe do Cartão</div>
+<div class="page-subtitle"><code>{{ cartao.numero_nfc }}</code> — {{ cartao.titular_nome or 'Sem titular' }}</div>
+</div>
+<div class="btn-group">
+<a class="btn btn-success" href="{{ url_for('cartao_carregar', cid=cartao.id) }}">⚡ Carregar</a>
+<a class="btn btn-warning" href="{{ url_for('cartao_editar', cid=cartao.id) }}">✏️ Editar</a>
+<a class="btn btn-secondary" href="{{ url_for('cartoes') }}">← Voltar</a>
+</div>
+</div>
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+<div class="stat-card {% if cartao.saldo_viagens == 0 %}vermelho{% elif cartao.saldo_viagens &lt;= cartao.alerta_saldo_baixo %}laranja{% else %}verde{% endif %}">
+<div class="stat-icon">⚡</div>
+<div class="stat-info"><div class="stat-value">{{ cartao.saldo_viagens }}</div><div class="stat-label">Viagens Disponíveis</div></div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">🚢</div>
+<div class="stat-info"><div class="stat-value">{{ viagens|length }}</div><div class="stat-label">Registos de Viagem</div></div>
+</div>
+<div class="stat-card verde">
+<div class="stat-icon">➕</div>
+<div class="stat-info"><div class="stat-value">{{ carregamentos|length }}</div><div class="stat-label">Carregamentos</div></div>
+</div>
+<div class="stat-card laranja">
+<div class="stat-icon">📊</div>
+<div class="stat-info"><div class="stat-value">{{ viagens | sum(attribute='viagens_descontadas') }}</div><div class="stat-label">Total Viagens Usadas</div></div>
+</div>
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+<div class="card">
+<div class="card-header"><div class="card-title">ℹ️ Informação do Cartão</div></div>
+<table style="width:100%; font-size:0.92rem;">
+<tr><td style="padding:0.5rem 0; color:#64748b; width:40%;">Nº NFC</td><td><code>{{ cartao.numero_nfc }}</code></td></tr>
+<tr><td style="padding:0.5rem 0; color:#64748b;">Titular</td><td><strong>{{ cartao.titular_nome or '—' }}</strong></td></tr>
+            {% if cartao.departamento %}<tr><td style="padding:0.5rem 0; color:#64748b;">Departamento</td><td>{{ cartao.departamento }}</td></tr>{% endif %}
+            {% if cartao.descricao %}<tr><td style="padding:0.5rem 0; color:#64748b;">Descrição</td><td>{{ cartao.descricao }}</td></tr>{% endif %}
+            <tr><td style="padding:0.5rem 0; color:#64748b;">Alerta saldo baixo</td><td>≤ {{ cartao.alerta_saldo_baixo }} viagens</td></tr>
+<tr><td style="padding:0.5rem 0; color:#64748b;">Criado em</td><td style="font-size:0.85rem;">{{ cartao.criado_em[:10] }}</td></tr>
+<tr><td style="padding:0.5rem 0; color:#64748b;">Estado</td>
+<td>{% if cartao.ativo %}<span class="badge badge-verde">✅ Ativo</span>{% else %}<span class="badge badge-cinza">Inativo</span>{% endif %}</td></tr>
+</table>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-title">➕ Histórico de Carregamentos</div>
+<a class="btn btn-success btn-sm" href="{{ url_for('cartao_carregar', cid=cartao.id) }}">+ Carregar</a>
+</div>
+        {% if carregamentos %}
+        <div class="table-wrapper">
+<table>
+<thead><tr><th>Data</th><th>Viagens</th><th>Saldo Antes → Depois</th><th>Por</th></tr></thead>
+<tbody>
+                    {% for cr in carregamentos %}
+                    <tr>
+<td style="font-size:0.82rem;">{{ cr.registado_em[:16].replace('T',' ') }}</td>
+<td><span class="badge badge-verde">+{{ cr.viagens_adicionadas }}</span></td>
+<td style="font-size:0.85rem;">{{ cr.saldo_antes }} → <strong>{{ cr.saldo_depois }}</strong></td>
+<td style="font-size:0.82rem; color:#64748b;">{{ cr.registado_por_nome }}</td>
+</tr>
+                    {% endfor %}
+                </tbody>
+</table>
+</div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem;"><p>Sem carregamentos registados.</p></div>
+        {% endif %}
+    </div>
+<div class="card" style="grid-column: 1 / -1;">
+<div class="card-header"><div class="card-title">🚢 Histórico de Viagens</div></div>
+        {% if viagens %}
+        <div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Data / Hora</th><th>Sentido</th><th>Desconto</th><th>Observações</th><th>Registado por</th><th>Alterações</th><th>Ações</th></tr>
+</thead>
+<tbody>
+                    {% for v in viagens %}
+                    <tr %}="" %}style="background:#fffbeb;" endif="" if="" v.alterado_por="" {%="">
+<td style="color:#94a3b8; font-size:0.82rem;">#{{ v.id }}</td>
+<td style="font-size:0.82rem;">{{ v.registado_em[:16].replace('T',' ') }}</td>
+<td>
+                            {% if v.sentido == 'Ida e Volta' %}<span class="badge badge-azul">↔️ Ida e Volta</span>
+                            {% elif v.sentido == 'Sem desconto' %}<span class="badge badge-cinza">⛔ Sem desconto</span>
+                            {% else %}<span class="badge badge-verde" style="font-size:0.75rem;">{{ v.sentido }}</span>{% endif %}
+                        </td>
+<td>
+                            {% if v.viagens_descontadas == 0 %}<span class="badge badge-cinza">0</span>
+                            {% elif v.viagens_descontadas == 1 %}<span class="badge badge-laranja">1</span>
+                            {% else %}<span class="badge badge-azul">{{ v.viagens_descontadas }}</span>{% endif %}
+                        </td>
+<td style="font-size:0.82rem; color:#64748b;">{{ v.observacoes or '—' }}</td>
+<td style="font-size:0.82rem; color:#64748b;">{{ v.registado_por_nome }}</td>
+<td style="font-size:0.78rem;">
+                            {% if v.alterado_por %}
+                                <span style="color:#d97706;">✏️ {{ v.alterado_por_nome }}<br/>
+                                {{ v.alterado_em[:16].replace('T',' ') if v.alterado_em else '' }}<br/>
+<em>{{ v.motivo_alteracao }}</em></span>
+                            {% else %}—{% endif %}
+                        </td>
+<td><a class="btn btn-warning btn-sm" href="{{ url_for('viagem_editar', vid=v.id) }}">✏️ Corrigir</a></td>
+</tr>
+                    {% endfor %}
+                </tbody>
+</table>
+</div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem;"><p>Sem viagens registadas para este cartão.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

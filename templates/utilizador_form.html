@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Novo Utilizador — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">➕ Novo Utilizador</div>
+<div class="page-subtitle">Criar acesso ao sistema para funcionário</div>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('utilizadores') }}">← Voltar</a>
+</div>
+<div class="card" style="max-width:500px;">
+<form method="POST">
+<div class="form-group" style="margin-bottom:1.2rem;">
+<label for="nome">👤 Nome Completo <span style="color:#dc2626;">*</span></label>
+<input autofocus="" class="form-control" id="nome" name="nome" placeholder="Nome do funcionário" required="" type="text"/>
+</div>
+<div class="form-group" style="margin-bottom:1.2rem;">
+<label for="username">🔖 Username <span style="color:#dc2626;">*</span></label>
+<input class="form-control" id="username" name="username" placeholder="Ex: joao.silva" required="" style="font-family:monospace;" type="text"/>
+<div class="form-hint">Usado para fazer login. Sem espaços.</div>
+</div>
+<div class="form-group" style="margin-bottom:1.5rem;">
+<label for="password">🔑 Password <span style="color:#dc2626;">*</span></label>
+<input class="form-control" id="password" minlength="6" name="password" placeholder="Mínimo 6 caracteres" required="" type="password"/>
+</div>
+<div class="form-actions">
+<button class="btn btn-primary" type="submit">✅ Criar Utilizador</button>
+<a class="btn btn-secondary" href="{{ url_for('utilizadores') }}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

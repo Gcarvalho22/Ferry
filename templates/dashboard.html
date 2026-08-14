@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Ferryboat Aveiro{% endblock %}
+{% block content %}
+<div class="page-header">
+<div>
+<div class="page-title">🏠 Dashboard</div>
+<div class="page-subtitle">Visão geral do sistema de cartões Ferryboat</div>
+</div>
+<a class="btn btn-primary" href="{{ url_for('viagem_registar') }}">🚢 Registar Viagem</a>
+</div>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-icon">💳</div>
+<div class="stat-info">
+<div class="stat-value">{{ total_cartoes }}</div>
+<div class="stat-label">Cartões Ativos</div>
+</div>
+</div>
+<div class="stat-card verde">
+<div class="stat-icon">👥</div>
+<div class="stat-info">
+<div class="stat-value">{{ total_titulares }}</div>
+<div class="stat-label">Titulares</div>
+</div>
+</div>
+<div class="stat-card laranja">
+<div class="stat-icon">🚢</div>
+<div class="stat-info">
+<div class="stat-value">{{ total_viagens }}</div>
+<div class="stat-label">Viagens Registadas</div>
+</div>
+</div>
+<div class="stat-card {% if alertas|length &gt; 0 %}vermelho{% endif %}">
+<div class="stat-icon">⚠️</div>
+<div class="stat-info">
+<div class="stat-value">{{ alertas|length }}</div>
+<div class="stat-label">Alertas de Saldo Baixo</div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-title">🕐 Últimas Viagens Registadas</div>
+<a class="btn btn-primary btn-sm" href="{{ url_for('viagem_registar') }}">+ Nova Viagem</a>
+</div>
+    {% if ultimas_viagens %}
+    <div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Titular / Cartão</th>
+<th>Sentido</th>
+<th>Desconto</th>
+<th>Data / Hora</th>
+<th>Registado por</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody>
+                {% for v in ultimas_viagens %}
+                <tr>
+<td><span style="color:#94a3b8; font-size:0.82rem;">#{{ v.id }}</span></td>
+<td>
+<strong>{{ v.titular_nome or '—' }}</strong><br/>
+<span style="font-size:0.8rem; color:#94a3b8;">{{ v.numero_nfc }}</span>
+</td>
+<td>
+                        {% if v.sentido == 'Ida e Volta' %}<span class="badge badge-azul">↔️ Ida e Volta</span>
+                        {% elif v.sentido == 'Sem desconto' %}<span class="badge badge-cinza">⛔ Sem desconto</span>
+                        {% else %}<span class="badge badge-verde" style="font-size:0.75rem;">{{ v.sentido }}</span>{% endif %}
+                    </td>
+<td>
+                        {% if v.viagens_descontadas == 0 %}<span class="badge badge-cinza">0</span>
+                        {% elif v.viagens_descontadas == 1 %}<span class="badge badge-laranja">1</span>
+                        {% else %}<span class="badge badge-azul">{{ v.viagens_descontadas }}</span>{% endif %}
+                    </td>
+<td style="font-size:0.85rem;">{{ v.registado_em[:16].replace('T',' ') }}</td>
+<td style="font-size:0.85rem; color:#64748b;">{{ v.registado_por_nome }}</td>
+<td><a class="btn btn-warning btn-sm" href="{{ url_for('viagem_editar', vid=v.id) }}">✏️ Corrigir</a></td>
+</tr>
+                {% endfor %}
+            </tbody>
+</table>
+</div>
+    {% else %}
+    <div class="empty-state">
+<div class="icon">🚢</div>
+<p>Ainda não há viagens registadas.</p>
+<a class="btn btn-primary" href="{{ url_for('viagem_registar') }}" style="margin-top:1rem;">Registar primeira viagem</a>
+</div>
+    {% endif %}
+</div>
+{% endblock %}
